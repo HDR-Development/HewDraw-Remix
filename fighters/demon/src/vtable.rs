@@ -1,8 +1,5 @@
 use super::*;
 
-#[skyline::from_offset(0x932f50)]
-unsafe extern "C" fn demon_on_attack_original(vtable: u64, fighter: &mut Fighter, log: u64);
-
 // FighterVtableSlot::OnAttack
 unsafe extern "C" fn demon_on_attack(vtable: u64, fighter: &mut Fighter, log: u64) {
     let battle_object = &mut fighter.battle_object;
@@ -26,7 +23,9 @@ unsafe extern "C" fn demon_on_attack(vtable: u64, fighter: &mut Fighter, log: u6
         }
     }
 
-    demon_on_attack_original(vtable, fighter, log)
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_DEMON, FighterVtableSlot::OnAttack);
+    let original: unsafe extern "C" fn(u64, &mut Fighter, u64) = std::mem::transmute(original);
+    original(vtable, fighter, log)
 }
 
 // FighterVtableSlot::OnGrab
