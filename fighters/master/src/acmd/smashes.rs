@@ -1,5 +1,3 @@
-use core::f32;
-
 use super::*;
 use crate::vars::master::instance::ATTACK_S4_SPECIAL;
 
