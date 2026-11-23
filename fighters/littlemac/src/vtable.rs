@@ -9,9 +9,6 @@ pub unsafe extern "C" fn update_littlemac_ui(entry_id: i32, total_gauge: f32) {
 #[skyline::from_offset(0x68cda0)]
 fn update_littlemac_ui_internal(manager_offset: *mut u32, total_gauge: i32);
 
-#[skyline::from_offset(0xc456a0)]
-unsafe extern "C" fn littlemac_on_attack_original(vtable: u64, fighter: *mut BattleObject, log: &mut CollisionLog, meter_gain: f32) -> u64;
-
 // FighterVtableSlot::OnAttack
 // Handles KO meter gain.
 unsafe extern "C" fn littlemac_on_attack(vtable: u64, fighter: *mut BattleObject, log: &mut CollisionLog, _meter_gain: f32) -> u64 {
@@ -123,11 +120,10 @@ unsafe extern "C" fn littlemac_on_attack(vtable: u64, fighter: *mut BattleObject
     // let entry_id = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
     // update_littlemac_ui(entry_id, meter + meter_gain);
 
-    littlemac_on_attack_original(vtable, fighter, log, meter_gain)
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_LITTLEMAC, FighterVtableSlot::OnAttack);
+    let original: unsafe extern "C" fn(u64, *mut BattleObject, &mut CollisionLog, f32) -> u64 = std::mem::transmute(original);
+    original(vtable, fighter, log, meter_gain)
 }
-
-#[skyline::from_offset(0xc463d0)]
-unsafe extern "C" fn littlemac_on_shield_collision_original(vtable: u64, fighter: &mut Fighter, log: u64, some_float: f32) -> u64;
 
 // FighterVtableSlot::OnShieldCollision
 // Grants meter when Slip Counter triggers.
@@ -152,7 +148,9 @@ unsafe extern "C" fn littlemac_on_shield_collision(vtable: u64, fighter: &mut Fi
         WorkModule::set_float(boma, meter_inc, *FIGHTER_LITTLEMAC_INSTANCE_WORK_ID_FLOAT_KO_GAGE);
     }
 
-    littlemac_on_shield_collision_original(vtable, fighter, log, some_float)
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_LITTLEMAC, FighterVtableSlot::OnShieldCollision);
+    let original: unsafe extern "C" fn(u64, &mut Fighter, u64, f32) -> u64 = std::mem::transmute(original);
+    original(vtable, fighter, log, some_float)
 }
 
 pub fn install() {

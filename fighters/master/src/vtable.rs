@@ -1,8 +1,5 @@
 use super::*;
 
-#[skyline::from_offset(0xceb020)]
-unsafe extern "C" fn master_on_link_event_original(vtable: u64, fighter: &mut Fighter, event: &mut smash2::app::LinkEvent) -> bool;
-
 // FighterVtableSlot::OnLinkEvent
 unsafe extern "C" fn master_on_link_event(vtable: u64, fighter: &mut Fighter, event: &mut smash2::app::LinkEvent) -> bool {
     let kind = event.link_event_kind.0;
@@ -26,7 +23,9 @@ unsafe extern "C" fn master_on_link_event(vtable: u64, fighter: &mut Fighter, ev
         return false;
     }
 
-    master_on_link_event_original(vtable, fighter, event)
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_MASTER, FighterVtableSlot::OnLinkEvent);
+    let original: unsafe extern "C" fn(u64, &mut Fighter, &mut smash2::app::LinkEvent) -> bool = std::mem::transmute(original);
+    original(vtable, fighter, event)
 }
 
 pub fn install() {
