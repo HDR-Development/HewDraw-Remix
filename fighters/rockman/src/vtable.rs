@@ -7,9 +7,6 @@ pub const CHARGE_SHOT_RELEASE_FRAME : i32 = 6;
 pub const CHARGE_SHOT_HOLD_DAMAGE_RATE: i32 = 120;
 pub const CHARGE_SHOT_HOLD_DAMAGE: f32 = 1.0;
 
-#[skyline::from_offset(0x107e970)]
-unsafe extern "C" fn rockman_on_frame_2_original(vtable: u64, fighter: &mut Fighter);
-
 // FighterVtableSlot::OnFrame2
 // Handles Leaf Shield and the Charge Shot every frame.
 unsafe extern "C" fn rockman_on_frame_2(vtable: u64, fighter: &mut Fighter) {
@@ -80,7 +77,7 @@ unsafe extern "C" fn rockman_on_frame_2(vtable: u64, fighter: &mut Fighter) {
         if VarModule::is_flag(object, vars::rockman::instance::SPECIAL_N_CHARGE_SHOT_CHARGING) {
             VarModule::inc_int(object, vars::rockman::instance::SPECIAL_N_CHARGE_SHOT_FRAME);
             let charge_frame = VarModule::get_int(object, vars::rockman::instance::SPECIAL_N_CHARGE_SHOT_FRAME);
-            if charge_frame > CHARGE_SHOT_MAX_FRAME 
+            if charge_frame > CHARGE_SHOT_MAX_FRAME
             && charge_frame % CHARGE_SHOT_HOLD_DAMAGE_RATE == 0 {
                 DamageModule::add_damage(module_accessor, CHARGE_SHOT_HOLD_DAMAGE, 0);
             }
@@ -136,7 +133,9 @@ unsafe extern "C" fn rockman_on_frame_2(vtable: u64, fighter: &mut Fighter) {
         }
     }
 
-    rockman_on_frame_2_original(vtable, fighter)
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_ROCKMAN, FighterVtableSlot::OnFrame2);
+    let original: unsafe extern "C" fn(u64, &mut Fighter) = std::mem::transmute(original);
+    original(vtable, fighter)
 }
 
 unsafe fn rockman_valid_charging_state(module_accessor: *mut BattleObjectModuleAccessor) -> bool {
@@ -200,7 +199,7 @@ pub fn install() {
 
     // Disable's the manual checks so it can use FighterSpecializer_Rockman::is_leafshield instead.
     // Disable
-    skyline::patching::Patch::in_text(0x1083bec).nop();
+    // 0x1083bec is nopped in common, right before the inline hook on it is installed.
     skyline::patching::Patch::in_text(0x1083c0c).nop();
     skyline::patching::Patch::in_text(0x1083c28).nop();
     skyline::patching::Patch::in_text(0x1083c3c).nop();
@@ -213,7 +212,7 @@ pub fn install() {
     skyline::patching::Patch::in_text(0x1083cd0).nop();
     skyline::patching::Patch::in_text(0x1083ce4).nop();
     // Enable
-    skyline::patching::Patch::in_text(0x10838e0).nop();
+    // 0x10838e0 is nopped in common, right before the inline hook on it is installed.
     skyline::patching::Patch::in_text(0x1083900).nop();
     skyline::patching::Patch::in_text(0x1083928).nop();
     skyline::patching::Patch::in_text(0x1083944).nop();

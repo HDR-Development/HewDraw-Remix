@@ -1,8 +1,5 @@
 use super::*;
 
-#[skyline::from_offset(0x854520)]
-unsafe extern "C" fn brave_on_attack_original(vtable: u64, fighter: *mut BattleObject, log: &mut CollisionLog) -> u64;
-
 // FighterVtableSlot::OnAttack
 unsafe extern "C" fn brave_on_attack(vtable: u64, fighter: *mut BattleObject, log: &mut CollisionLog) -> u64 {
     let boma = &mut *(*fighter).module_accessor;
@@ -15,7 +12,9 @@ unsafe extern "C" fn brave_on_attack(vtable: u64, fighter: *mut BattleObject, lo
         }
     }
 
-    brave_on_attack_original(vtable, fighter, log)
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_BRAVE, FighterVtableSlot::OnAttack);
+    let original: unsafe extern "C" fn(u64, *mut BattleObject, &mut CollisionLog) -> u64 = std::mem::transmute(original);
+    original(vtable, fighter, log)
 }
 
 pub fn install() {

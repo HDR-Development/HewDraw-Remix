@@ -135,7 +135,7 @@ pub fn install() {
     skyline::patching::Patch::in_text(0x2844500 + 0xc80 + 0x20 + 0x490).nop();
     skyline::patching::Patch::in_text(0x2844128 + 0xc80 + 0x20 + 0x490).nop();
     skyline::patching::Patch::in_text(0x4472134)
-        .data(std::f32::INFINITY)
+        .data(f32::INFINITY)
         .unwrap(); // palu temple
     skyline::patching::Patch::in_text(0x44733dc)
         .data(2880.0f32)

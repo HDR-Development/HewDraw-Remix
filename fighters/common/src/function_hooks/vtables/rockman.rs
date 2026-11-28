@@ -111,6 +111,13 @@ unsafe extern "C" fn set_leafshield(module_accessor: *mut smash_rs::app::BattleO
 // }
 
 pub fn install() {
+    // These two instructions must be nopped BEFORE the inline hooks are installed on them:
+    // patching afterwards (e.g. from the rockman crate, which installs after common)
+    // overwrites the hook branch and the hooks never run.
+    // The rest of the Leaf Shield patches live in fighters/rockman/src/vtable.rs.
+    skyline::patching::Patch::in_text(0x1083bec).nop();
+    skyline::patching::Patch::in_text(0x10838e0).nop();
+
     skyline::install_hooks!(
         rockman_do_leafshield_things_disable,
         rockman_do_leafshield_things_enable,
