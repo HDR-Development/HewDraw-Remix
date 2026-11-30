@@ -1266,6 +1266,7 @@ pub mod vars {
             // flags
             pub const SPECIAL_N1_START_HOLD: i32 = 0x1100;
             pub const SPECIAL_N1_END_HOLD: i32 = 0x1101;
+            pub const SPECIAL_N2_ATTACK_ENABLE_LANDING: i32 = 0x1100;
             pub const SPECIAL_LW1_HOLD: i32 = 0x1102;
             pub const SPECIAL_LW3_INC_STAGE: i32 = 0x1103;
             pub const SPECIAL_LW3_ENABLE_LANDING: i32 = 0x1104;
