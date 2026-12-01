@@ -348,10 +348,10 @@ unsafe extern "C" fn special_n2_attack_main_loop(fighter: &mut L2CFighterCommon)
     }
     if StatusModule::is_situation_changed(fighter.module_accessor) {
         if fighter.is_situation(*SITUATION_KIND_GROUND) {
-            GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
-            KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
-            fighter.set_situation(SITUATION_KIND_GROUND.into());
             if VarModule::is_flag(fighter.battle_object, vars::miifighter::status::SPECIAL_N2_ATTACK_ENABLE_LANDING) {
+                GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
+                KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
+                fighter.set_situation(SITUATION_KIND_GROUND.into());
                 MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_n2_landing"), 0.0, 1.0, false, 0.0, false, false);
             }
         }
