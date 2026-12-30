@@ -148,7 +148,7 @@ throw_b:
     cancel_frame: 42
 throw_hi:
   extra:
-    cancel_frame: 40
+    cancel_frame: 42
 throw_lw:
   extra:
     cancel_frame: 39
