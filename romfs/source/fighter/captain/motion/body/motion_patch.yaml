@@ -148,10 +148,10 @@ throw_b:
     cancel_frame: 43
 throw_hi:
   extra:
-    cancel_frame: 40
+    cancel_frame: 42
 throw_lw:
   extra:
-    cancel_frame: 40
+    cancel_frame: 38
 catch_attack:
   extra:
     cancel_frame: 0
