@@ -459,6 +459,11 @@ unsafe fn module_access_effect_hook(lua_state: u64) {
 }
 
 pub fn install() {
+    // Sets the hardcoded effect scale value for vfx when hitting an item
+    // e.g. WFT soccer ball
+    // from 1.0 -> 0.5
+    skyline::patching::Patch::in_text(0x1611068).data(0xB20817E8u32);
+
     skyline::install_hooks!(
         FOOT_EFFECT_hook,
         FOOT_EFFECT_FLIP_hook,

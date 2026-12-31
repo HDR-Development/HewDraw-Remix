@@ -58,9 +58,9 @@ pub unsafe extern "C" fn hook_on_damage(vtable: u64, battle_object: *mut Fighter
     ret
 }
 
+
 pub fn install() {
     skyline::install_hooks!(
-        krool_belly_damage_hook,
-        hook_on_damage
+        krool_belly_damage_hook
     );
 }
