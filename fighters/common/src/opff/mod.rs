@@ -16,6 +16,8 @@ pub mod shotos;
 pub mod gimmick;
 pub mod other;
 pub mod fe;
+pub mod pocket;
+pub mod fuse;
 
 use other::*;
 
