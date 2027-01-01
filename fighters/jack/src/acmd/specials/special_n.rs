@@ -92,6 +92,16 @@ unsafe extern "C" fn game_specialn_ex(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
+        if !agent.is_situation(*SITUATION_KIND_GROUND) {
+        frame(lua_state, 14.0);
+        if is_excute(agent) {
+            WorkModule::on_flag(boma, *FIGHTER_JACK_STATUS_SPECIAL_N_FLAG_CHECK_BARRAGE_TRIGGER);
+        }
+        frame(lua_state, 17.0);
+        if is_excute(agent) {
+            WorkModule::on_flag(boma, *FIGHTER_JACK_STATUS_SPECIAL_N_FLAG_CHECK_BARRAGE_BUTTON_ON);
+        }
+    }
     frame(lua_state, 18.0);
     if WorkModule::is_flag(boma, *FIGHTER_JACK_INSTANCE_WORK_ID_FLAG_DOYLE) {
         if is_excute(agent) {
