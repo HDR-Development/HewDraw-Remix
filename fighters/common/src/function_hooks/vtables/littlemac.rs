@@ -1,4 +1,5 @@
 use super::*;
+use utils::ext::*;
 
 pub unsafe extern "C" fn update_littlemac_ui(entry_id: i32, total_gauge: f32) {
     let manager = singletons::FighterManager() as *mut u64;
@@ -153,21 +154,24 @@ unsafe extern "C" fn littlemac_on_shield_collision(vtable: u64, fighter: &mut Fi
     original(vtable, fighter, log, some_float)
 }
 
+pub unsafe extern "C" fn update_littlemac_ui(entry_id: i32, total_gauge: f32) {
+    let manager = singletons::FighterManager() as *mut u64;
+    let offset = (*manager + (entry_id as u64 * 8) + 0x20) as *mut u64;
+    update_littlemac_ui_internal((*offset + 0x41e4) as *mut u32, total_gauge as i32);
+}
+
+#[skyline::from_offset(0x68cda0)]
+fn update_littlemac_ui_internal(manager_offset: *mut u32, total_gauge: i32);
+
 pub fn install() {
+    skyline::install_hooks!(
+        hook_ko_meter_gain,
+        littlemac_on_search
+    );
+
     // modifies the amount of slowdown applied during Slip Counter
     // cmp w0, #0x35
     let _ = skyline::patching::Patch::in_text(0xc46674).data(0x7100D41Fu32);
     // mov w3, #0x36
     let _ = skyline::patching::Patch::in_text(0xc4668c).data(0x528006C3u32);
-
-    replace_fighter_vtable(
-        *FIGHTER_KIND_LITTLEMAC,
-        FighterVtableSlot::OnAttack,
-        littlemac_on_attack as *const () as _
-    );
-    replace_fighter_vtable(
-        *FIGHTER_KIND_LITTLEMAC,
-        FighterVtableSlot::OnShieldCollision,
-        littlemac_on_shield_collision as *const () as _
-    );
 }
