@@ -348,10 +348,12 @@ unsafe extern "C" fn special_n2_attack_main_loop(fighter: &mut L2CFighterCommon)
     }
     if StatusModule::is_situation_changed(fighter.module_accessor) {
         if fighter.is_situation(*SITUATION_KIND_GROUND) {
-            GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
-            KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
-            fighter.set_situation(SITUATION_KIND_GROUND.into());
-            MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_n2_landing"), 0.0, 1.0, false, 0.0, false, false);
+            if VarModule::is_flag(fighter.battle_object, vars::miifighter::status::SPECIAL_N2_ATTACK_ENABLE_LANDING) {
+                GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
+                KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
+                fighter.set_situation(SITUATION_KIND_GROUND.into());
+                MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_n2_landing"), 0.0, 1.0, false, 0.0, false, false);
+            }
         }
         else {
             GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
@@ -370,7 +372,7 @@ unsafe extern "C" fn special_n2_attack_end(fighter: &mut L2CFighterCommon) -> L2
 unsafe extern "C" fn special_n2_cancel_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     special_n2_change_motion(fighter, Hash40::new("special_n2_end"), Hash40::new("special_air_n2_end"), false);
     ControlModule::set_add_jump_mini_button_life(fighter.module_accessor, 8);
-    
+
     fighter.main_shift(special_n2_cancel_main_loop)
 }
 

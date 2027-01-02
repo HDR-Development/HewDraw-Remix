@@ -17,9 +17,9 @@ unsafe extern "C" fn game_fly(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_fly(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
-    let mut lead_wave : u32 = std::u32::MAX;
-    let mut wave_2 : u32 = std::u32::MAX;
-    let mut wave_3 : u32 = std::u32::MAX;
+    let mut lead_wave : u32 = u32::MAX;
+    let mut wave_2 : u32 = u32::MAX;
+    let mut wave_3 : u32 = u32::MAX;
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("miiswordsman_hikari_syuriken"), false, true);
         lead_wave = EffectModule::req_follow(boma, Hash40::new("miiswordsman_counter_arc"), Hash40::new("top"), &Vector3f{x: 0.0, y: 3.0, z: 0.0}, &Vector3f{x: 80.6, y: -69.5, z: 0.0}, 0.9, true, 0, 0, 0, 0, 0, false, false) as u32;
@@ -30,8 +30,8 @@ unsafe extern "C" fn effect_fly(agent: &mut L2CAgentBase) {
         EffectModule::set_alpha(boma, wave_2, 0.4);
         //Ray check here is used for checking if you're on the ground. Unfortunately is_touch and is_wall_touch_line didnt work for this. Sorry!
         if GroundModule::ray_check(
-            boma, 
-            &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)}, 
+            boma,
+            &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)},
             &Vector2f{ x: 0.0, y: -7.0}, true
         ) == 1 {
             FOOT_EFFECT(agent, Hash40::new("sys_magicball_aura"), Hash40::new("top"), 4, -0.5, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, false);
@@ -48,8 +48,8 @@ unsafe extern "C" fn effect_fly(agent: &mut L2CAgentBase) {
         EffectModule::set_rate(boma, wave_3, 0.7);
         EffectModule::set_alpha(boma, wave_3, 0.4);
         if GroundModule::ray_check(
-            boma, 
-            &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)}, 
+            boma,
+            &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)},
             &Vector2f{ x: 0.0, y: -7.0}, true
         ) == 1 {
             FOOT_EFFECT(agent, Hash40::new("sys_magicball_aura"), Hash40::new("top"), 4, -0.5, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, false);
@@ -61,8 +61,8 @@ unsafe extern "C" fn effect_fly(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EffectModule::set_rate(boma, wave_3, 0.000001);
         if GroundModule::ray_check(
-            boma, 
-            &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)}, 
+            boma,
+            &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)},
             &Vector2f{ x: 0.0, y: -7.0}, true
         ) == 1 {
             FOOT_EFFECT(agent, Hash40::new("sys_magicball_aura"), Hash40::new("top"), 4, -0.5, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, false);
@@ -74,8 +74,8 @@ unsafe extern "C" fn effect_fly(agent: &mut L2CAgentBase) {
         wait(lua_state, 4.0);
         if is_excute(agent) {
             if GroundModule::ray_check(
-                boma, 
-                &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)}, 
+                boma,
+                &Vector2f{ x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma)},
                 &Vector2f{ x: 0.0, y: -7.0}, true
             ) == 1 {
                 FOOT_EFFECT(agent, Hash40::new("sys_magicball_aura"), Hash40::new("top"), 4, -0.5, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, false);

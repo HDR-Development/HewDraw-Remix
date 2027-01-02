@@ -1,23 +1,9 @@
 use super::*;
 use utils::ext::*;
 
-// #[skyline::hook(offset = 0x33e2f70)]
-// pub unsafe extern "C" fn can_on_damage(vtable: u64, weapon: &mut app::Weapon, param_3: *const u64) -> u64 {
-//     let collisionLog = *(param_3.add(0x28 / 0x8)) as *const CollisionLog;
-//     let opponent_boma = &mut *(sv_battle_object::module_accessor((*collisionLog).opponent_battle_object_id));
-//     if opponent_boma.kind() == *FIGHTER_KIND_DUCKHUNT {
-//         if opponent_boma.is_status(*FIGHTER_DUCKHUNT_STATUS_KIND_SPECIAL_HI_END) {
-//             let weapon_boma = weapon.battle_object.module_accessor;
-//             StatusModule::change_status_request(weapon_boma, *WEAPON_DUCKHUNT_CAN_STATUS_KIND_EXPLODE, false);
-//         }
-//     }
-
-//     return call_original!(vtable, weapon, param_3);
-// }
-
-#[skyline::hook(offset = 0x9a5090)]
-pub unsafe extern "C" fn duckhunt_on_attack(vtable: u64, battleObject: *mut BattleObject, collisionLog: CollisionLog) -> u64 {
-    let boma = &mut (*(&mut *(battleObject)).module_accessor);
+// FighterVtableSlot::OnAttack
+unsafe extern "C" fn duckhunt_on_attack(vtable: u64, fighter: *mut BattleObject, log: &mut CollisionLog) -> u64 {
+    let boma = &mut *(*fighter).module_accessor;
     if boma.is_status(*FIGHTER_STATUS_KIND_SPECIAL_HI) {
         let opponent_boma = &mut *(sv_battle_object::module_accessor(collisionLog.opponent_battle_object_id));
         if opponent_boma.is_weapon() && opponent_boma.kind() == *WEAPON_KIND_DUCKHUNT_CAN {
@@ -41,7 +27,9 @@ pub unsafe extern "C" fn duckhunt_on_attack(vtable: u64, battleObject: *mut Batt
         }
     }
 
-    return call_original!(vtable, battleObject, collisionLog);
+    let original = get_original_fighter_vtable(*FIGHTER_KIND_DUCKHUNT, FighterVtableSlot::OnAttack);
+    let original: unsafe extern "C" fn(u64, *mut BattleObject, &mut CollisionLog) -> u64 = std::mem::transmute(original);
+    original(vtable, fighter, log)
 }
 
 pub fn install() {

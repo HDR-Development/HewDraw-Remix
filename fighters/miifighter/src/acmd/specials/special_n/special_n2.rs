@@ -113,6 +113,7 @@ unsafe extern "C" fn game_specialn2attack(agent: &mut L2CAgentBase) {
         AttackModule::clear_all(boma);
         HIT_NODE(agent, Hash40::new("handr"), *HIT_STATUS_NORMAL);
         HIT_NODE(agent, Hash40::new("armr"), *HIT_STATUS_NORMAL);
+        VarModule::on_flag(agent.battle_object, vars::miifighter::status::SPECIAL_N2_ATTACK_ENABLE_LANDING);
     }
     frame(lua_state, 30.0);
     FT_MOTION_RATE(agent, 1.0);

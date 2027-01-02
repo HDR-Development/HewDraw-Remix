@@ -292,42 +292,12 @@ unsafe extern "C" fn set_leafshield(module_accessor: *mut smash_rs::app::BattleO
 // }
 
 pub fn install() {
-    // Forces the original Leaf Shield handler to not run so we can run the custom one.
-    skyline::patching::Patch::in_text(0x107eaa4).data(0x1400001Eu32);
-    // Removes the check that forces the removal of Leaf Shield if you are not within certain statuses.
-    // skyline::patching::Patch::in_text(0x107ff6c).data(0x14000007u32);
-
-    // Disable's the manual checks so it can use FighterSpecializer_Rockman::is_leafshield instead.
-    // Disable
+    // These two instructions must be nopped BEFORE the inline hooks are installed on them:
+    // patching afterwards (e.g. from the rockman crate, which installs after common)
+    // overwrites the hook branch and the hooks never run.
+    // The rest of the Leaf Shield patches live in fighters/rockman/src/vtable.rs.
     skyline::patching::Patch::in_text(0x1083bec).nop();
-    skyline::patching::Patch::in_text(0x1083c0c).nop();
-    skyline::patching::Patch::in_text(0x1083c28).nop();
-    skyline::patching::Patch::in_text(0x1083c3c).nop();
-    skyline::patching::Patch::in_text(0x1083c50).nop();
-    skyline::patching::Patch::in_text(0x1083c6c).nop();
-    skyline::patching::Patch::in_text(0x1083c80).nop();
-    skyline::patching::Patch::in_text(0x1083c94).nop();
-    skyline::patching::Patch::in_text(0x1083ca8).nop();
-    skyline::patching::Patch::in_text(0x1083cbc).nop();
-    skyline::patching::Patch::in_text(0x1083cd0).nop();
-    skyline::patching::Patch::in_text(0x1083ce4).nop();
-    // Enable
     skyline::patching::Patch::in_text(0x10838e0).nop();
-    skyline::patching::Patch::in_text(0x1083900).nop();
-    skyline::patching::Patch::in_text(0x1083928).nop();
-    skyline::patching::Patch::in_text(0x1083944).nop();
-    skyline::patching::Patch::in_text(0x1083958).nop();
-    skyline::patching::Patch::in_text(0x108396c).nop();
-    skyline::patching::Patch::in_text(0x1083988).nop();
-    skyline::patching::Patch::in_text(0x108399c).nop();
-    skyline::patching::Patch::in_text(0x10839b0).nop();
-    skyline::patching::Patch::in_text(0x10839c4).nop();
-    skyline::patching::Patch::in_text(0x10839d8).nop();
-    skyline::patching::Patch::in_text(0x10839ec).nop();
-
-    // Patches which status to compare to for Metal Blade.
-    skyline::patching::Patch::in_text(0x1080284).nop();
-    skyline::patching::Patch::in_text(0x1080288).nop();
 
     skyline::install_hooks!(
         rockman_vtable_func,
